@@ -18,6 +18,8 @@ public interface MovieService {
 
     List<MovieDto> getAllMovies();
 
+    List<MovieDto> searchMoviesByTitle(String title);
+
     MovieDto updateMovie(Integer movieId, MovieDto movieDto, MultipartFile file)
             throws IOException, EmptyFileException;
 

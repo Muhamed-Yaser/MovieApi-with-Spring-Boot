@@ -1,0 +1,22 @@
+MovieAPI MCP - source-level configuration
+
+1) The MCP server starts in the existing Spring Boot application with profile mcp.
+2) Keep SecurityConfiguration active. Its @EnableWebSecurity enables AuthenticationConfiguration,
+   which ApplicationConfig uses to build AuthenticationManager. Do not put @Profile("!mcp")
+   on SecurityConfiguration, ApplicationConfig, or AuthService.
+3) Do not keep a separate AuthenticationManagerConfig created during earlier troubleshooting.
+   Keep the original AuthenticationManager bean in ApplicationConfig.
+4) MCP runs with web-application-type=none, so no HTTP server is started. The Security beans
+   may still be created in the Spring context; they are not exposed through an HTTP server.
+5) Read-only service methods are @Transactional(readOnly=true), because Movie.movieCast is
+   an LAZY ElementCollection and DTO conversion reads it after the repository query.
+6) The profile file intentionally inherits datasource settings from application.yml. It does
+   not define a second datasource. MySQL must be running and the movies database must exist.
+
+Build from the project root in Windows PowerShell:
+  .\mvnw.cmd clean package -DskipTests
+
+Run MCP in the terminal:
+  java -jar target/movieApi-0.0.1-SNAPSHOT.jar --spring.profiles.active=mcp
+
+STDIO protocol messages use stdout. Logback routes application logs to stderr in the mcp profile.

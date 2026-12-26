@@ -1,8 +1,10 @@
+
 spring:
   datasource:
     username: root
     password:
     url: jdbc:mysql://localhost:3306/movies
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -10,14 +12,22 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  cache:
+    type: caffeine
+    cache-names: movies
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m
+
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
+
   mail:
     host: smtp.gmail.com
     port: 587
-    username: " moshaloh22@gmail.com"
+    username: "moshaloh22@gmail.com"
     password: ${MAIL_APP_PASSWORD}
     properties:
       mail:
@@ -33,7 +43,7 @@ base:
   url: "http://localhost:8080"
 
 jwt:
-  secret-key: "BF7FD11ACE545745B7BA1AF98B6F156D127BC7BB544BAB6A4FD74E4FC7"
+  secret-key: ${JWT_SECRET_KEY}
 
 logging:
   level:
