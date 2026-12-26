@@ -8,11 +8,15 @@ import com.netflix.MovieAPI.exceptions.EmptyFileException;
 import com.netflix.MovieAPI.exceptions.MovieNotFoundException;
 import com.netflix.MovieAPI.repositories.MovieRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -20,6 +24,9 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Service
 public class MovieServiceImpl implements MovieService {
@@ -65,6 +72,8 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "movies", key = "#movieId")
     public MovieDto getMovie(Integer movieId) {
 
         Movie movie = movieRepository.findById(movieId)
@@ -76,6 +85,7 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<MovieDto> getAllMovies() {
 
         List<Movie> movies = movieRepository.findAll();
@@ -89,6 +99,16 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<MovieDto> searchMoviesByTitle(String title) {
+        return movieRepository.findByTitleContainingIgnoreCase(title)
+                .stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    @CachePut(value = "movies", key = "#movieId")
     public MovieDto updateMovie(
             Integer movieId,
             MovieDto movieDto,
@@ -129,6 +149,7 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
+    @CacheEvict(value = "movies", key = "#movieId")
     public String deleteMovie(Integer movieId) throws IOException {
 
         Movie movie = movieRepository.findById(movieId)
@@ -147,6 +168,7 @@ public class MovieServiceImpl implements MovieService {
 
     // Pagination
     @Override
+    @Transactional(readOnly = true)
     public MoviePageResponse getAllMoviesWithPagination(
             Integer pageNumber, Integer pageSize) {
 
@@ -170,6 +192,7 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public MoviePageResponse getAllMoviesWithPaginationAndSorting(
             Integer pageNumber,
             Integer pageSize,
@@ -203,6 +226,9 @@ public class MovieServiceImpl implements MovieService {
     private MovieDto convertToDto(Movie movie) {
 
         String posterUrl = baseUrl + "/file/" + movie.getPoster();
+        Set<String> movieCast = movie.getMovieCast() == null
+                ? Collections.emptySet()
+                : new LinkedHashSet<>(movie.getMovieCast());
 
         return new MovieDto(
                 movie.getMovieId(),

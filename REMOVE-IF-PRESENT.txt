@@ -1,0 +1,1 @@
+If you created this file during the previous troubleshooting, delete it: src/main/java/com/netflix/MovieAPI/auth/config/AuthenticationManagerConfig.java
