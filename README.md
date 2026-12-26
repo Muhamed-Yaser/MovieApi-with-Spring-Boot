@@ -1,8 +1,10 @@
-# MovieFlix — Movie Management REST API
+# MovieFlix — Movie Management REST API & MCP Server
 
-A Spring Boot REST API for managing movies, handling user authentication, and securing API access with JWT-based authentication. The project includes refresh-token sessions, role-based authorization, movie pagination, file uploads, and an email-based password recovery workflow.
+A Spring Boot application for movie management, user authentication, and secure API access. It provides RESTful endpoints, JWT-based authentication, refresh-token sessions, role-based authorization, and email-based password recovery.
 
-Built with Java 21, Spring Boot, Spring Security, and MySQL.
+The project also integrates a **Model Context Protocol (MCP) Server**, allowing AI applications such as ChatGPT to interact with movie data through exposed tools.
+
+Built with Java 21, Spring Boot, Spring Security, MySQL, and MCP.
 
 ## Key Features
 
@@ -12,6 +14,14 @@ Built with Java 21, Spring Boot, Spring Security, and MySQL.
 - Retrieve movies with pagination and sorting.
 - Upload and retrieve movie poster files.
 - DTO-based request and response handling.
+
+### AI Integration — Model Context Protocol (MCP)
+- Integrated an MCP Server into the Spring Boot application.
+- Exposes movie management operations as MCP tools.
+- Enables AI clients such as ChatGPT to interact with movie data through natural language.
+- Supports retrieving all movies and paginated movie results.
+- Uses structured tool responses to make application data accessible to AI clients.
+- Separates AI tool integration from the existing REST API functionality.
 
 ### Authentication & Authorization
 - User registration and login.
@@ -54,6 +64,7 @@ Security measures include:
 | Language | Java 21 |
 | Framework | Spring Boot 3.2.1 |
 | Web | Spring Web |
+| AI Integration | Model Context Protocol (MCP) |
 | Security | Spring Security 6 |
 | Authentication | JSON Web Tokens (JJWT 0.11.5) |
 | Database | MySQL |
@@ -75,6 +86,7 @@ The application follows a layered architecture to separate responsibilities:
 - **Entities:** Represent persistent database models.
 - **DTOs:** Separate API contracts from database entities.
 - **Security Configuration:** Defines authentication, authorization, and request security rules.
+- **MCP Server:** Exposes selected application operations as tools that AI clients can discover and invoke.
 
 ## Getting Started
 
@@ -95,8 +107,6 @@ cd movieApi
 ```
 
 ### 2. Create the Database
-
-Create a MySQL database:
 
 ```sql
 CREATE DATABASE movies;
@@ -144,7 +154,7 @@ Configure the datasource and JWT properties using the actual property names expe
 
 **Gmail App Password:** Gmail SMTP authentication requires an App Password. Enable 2-Step Verification on your Google account, then generate an App Password from your Google Account security settings. Do not use your regular Gmail password.
 
-### 5. Run the Application
+### 5. Run the REST API
 
 Using Maven:
 
@@ -160,9 +170,35 @@ The application will start at:
 http://localhost:8080
 ```
 
-## Password Recovery API
+## MCP Server Integration
 
-The password recovery endpoints are:
+The project includes an MCP Server that allows compatible AI clients to access selected movie operations through MCP tools.
+
+### Run the MCP Server
+
+Build the application:
+
+```bash
+mvn clean package -DskipTests
+```
+
+Start the MCP profile:
+
+```bash
+java -jar target/movieApi-0.0.1-SNAPSHOT.jar --spring.profiles.active=mcp
+```
+
+### Connect an MCP Client
+
+Configure your MCP-compatible client to launch the application using the generated JAR and the `mcp` Spring profile.
+
+Once connected, the client can discover and invoke the available movie tools.
+
+**Example use case:**
+
+Instead of manually calling REST endpoints, a user can ask an AI assistant to retrieve the available movies or fetch movie results with pagination through MCP tools.
+
+## Password Recovery API
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -216,7 +252,7 @@ Content-Type: application/json
 
 ## API Testing
 
-The API can be tested using Postman.
+The REST API can be tested using Postman.
 
 For protected endpoints, include the access token in the request:
 
@@ -237,4 +273,4 @@ Public authentication and password recovery endpoints do not require an access t
 
 ## Project Goals
 
-This project was built to practice and demonstrate backend engineering concepts, including REST API development, relational database modeling, authentication, authorization, session management, email integration, and secure password recovery.
+This project demonstrates practical backend engineering concepts, including REST API development, relational database modeling, authentication, authorization, session management, email integration, secure password recovery, and AI application integration using the Model Context Protocol (MCP).
